@@ -8,7 +8,10 @@ var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 
 var app = express();
-
+//OJO.Solo incluir bodyParser de  tener una versión de express inferior a la 4.16.
+let bodyParser = require('body-parser');
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 require("./routes/songs.js")(app);
 
 // view engine setup
