@@ -21,7 +21,7 @@ app.set('view engine', 'twig');
 
 
 require("./routes/songs.js")(app);
-
+require("./routes/authors.js")(app);
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
