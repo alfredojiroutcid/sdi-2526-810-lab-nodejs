@@ -17,6 +17,10 @@ module.exports =function (app){
         { name: "María", group: "Jazz Band", rol: "pianista" },
         { name: "Carlos", group: "Los Rocks", rol: "trompetista" }
     ];
+    app.get("/authors/filter/:rol", function (req, res) {
+        let auth = authors.filter(author => author.rol === req.params.rol);
+        res.render("authors/authors.twig", { authors: auth });
+    });
 
     app.get("/authors", function (req, res) {
         res.render("authors/authors.twig", { authors: authors });
