@@ -22,8 +22,11 @@ app.set('view engine', 'twig');
 const { MongoClient } = require("mongodb");
 const connectionStrings = "mongodb+srv://admin:sdi@musicstoreapp.caekvlx.mongodb.net/?";
 const dbClient = new MongoClient(connectionStrings);
+let songsRepository = require("./repositories/songsRepository.js");
+songsRepository.init(app, dbClient);
 
-require("./routes/songs.js")(app,dbClient);
+
+require("./routes/songs.js")(app, songsRepository);
 require("./routes/authors.js")(app);
 app.use(logger('dev'));
 app.use(express.json());

@@ -1,4 +1,4 @@
-module.exports = function(app,dbClient) {
+module.exports = function(app,songsRepository) {
 
     app.get("/songs", function (req, res) {
         let songs = [{
@@ -38,17 +38,13 @@ module.exports = function(app,dbClient) {
             kind: req.body.kind,
             price: req.body.price
         }
-        dbClient.connect()
-            .then(() => {
-                const database = dbClient.db("musicStore");
-                const collectionName = 'songs';
-                const songsCollection = database.collection(collectionName);
-                songsCollection.insertOne(song)
-                    .then(result => res.send("canción añadida id:  " + result.insertedId))
-                    .then(() => dbClient.close())
-                    .catch(err => res.send("Error al insertar " + err));
-            })
-            .catch(err => res.send("Error de conexión: " + err));
+        songsRepository.insertSong(song, function (response) {
+            if(response.songId !== null && response.songId !== undefined){
+                res.send("canción insertada con id: " + response.songId);
+            }else {
+                res.send("Error al insertar la canción: " + response.error);
+            }
+        })
 
     });
     app.get('/songs/:id', function(req, res) {
