@@ -19,8 +19,11 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'twig');
 
+const { MongoClient } = require("mongodb");
+const connectionStrings = "mongodb+srv://admin:sdi@musicstoreapp.caekvlx.mongodb.net/?";
+const dbClient = new MongoClient(connectionStrings);
 
-require("./routes/songs.js")(app);
+require("./routes/songs.js")(app,dbClient);
 require("./routes/authors.js")(app);
 app.use(logger('dev'));
 app.use(express.json());
