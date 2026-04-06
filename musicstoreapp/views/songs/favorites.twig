@@ -1,0 +1,48 @@
+{% extends "layout.twig" %}
+
+{% block title %} Canciones favoritas – uoMusic {% endblock %}
+
+{% block main_container %}
+
+    <h2>Mis canciones favoritas</h2>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+            <tr>
+                <th>ID Canción</th>
+                <th>Título</th>
+                <th>Usuario</th>
+                <th>Fecha</th>
+                <th>Precio</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for song in songs %}
+                <tr>
+                    <td>{{ song.song_id }}</td>
+
+                    <td>
+                        <a href="/songs/{{ song._id }}">
+                            {{ song.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ song.user }}</td>
+
+                    <td>{{ song.date }}</td>
+
+                    <td>{{ song.price }} €</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Precio total -->
+    <div class="text-right">
+        <h4>Total: {{ totalPrice }} €</h4>
+    </div>
+
+{% endblock %}

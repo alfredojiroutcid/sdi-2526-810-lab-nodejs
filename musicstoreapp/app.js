@@ -52,12 +52,16 @@ app.use("/shop/",userSessionRouter);
 let songsRepository = require("./repositories/songsRepository.js");
 songsRepository.init(app, dbClient);
 
+let favoriteSongsRepository = require("./repositories/favoriteSongsRepository.js");
+favoriteSongsRepository.init(app, dbClient);
+
 const usersRepository = require("./repositories/usersRepository.js");
 usersRepository.init(app, dbClient);
 require("./routes/users.js")(app, usersRepository);
 
 require("./routes/songs.js")(app, songsRepository);
 require("./routes/authors.js")(app);
+require("./routes/favorites")(app, favoriteSongsRepository);
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

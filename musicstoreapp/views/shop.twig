@@ -24,12 +24,21 @@
             <div class="col-xs-6 col-sm-6 col-md-4 col-lg-3">
                 <div style="width:200px">
                     <a href="/songs/{{song._id}}">
-                    <img src="/covers/{{song._id}}.png" alt="logo"/>
-                        <!-- http://www.socicon.com/generator.php  -->
-                        <div>{{ song.title }} </div>
-                        <div class="small">{{ song.author }} </div>
+                        <img src="/covers/{{song._id}}.png" alt="logo"/>
+                        <div>{{ song.title }}</div>
+                        <div class="small">{{ song.author }}</div>
                         <div class="text-right">{{ song.price }} €</div>
                     </a>
+
+                    <!-- Botón favoritos -->
+                    <form method="post" action="/songs/favorites/add/{{song._id}}">
+                        <input type="hidden" name="title" value="{{ song.title }}"/>
+                        <input type="hidden" name="price" value="{{ song.price }}"/>
+                        <button type="submit" class="btn btn-warning btn-block">
+                            <span class="glyphicon glyphicon-star"></span> Añadir a favoritos
+                        </button>
+                    </form>
+
                 </div>
             </div>
         {% endfor %}
