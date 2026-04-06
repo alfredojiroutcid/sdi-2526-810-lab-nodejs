@@ -13,8 +13,7 @@ module.exports = {
         try {
             const collection = this.dbClient.db(this.database).collection(this.collectionName);
             const favorites = await collection.find(filter,options).toArray();
-            const total = 9;
-
+            const total = favorites.reduce((sum, song) => sum + Number(song.price), 0);
             return {
                 songs: favorites,
                 totalPrice: total

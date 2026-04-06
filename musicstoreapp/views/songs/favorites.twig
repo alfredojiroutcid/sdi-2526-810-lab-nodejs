@@ -10,37 +10,30 @@
         <table class="table table-striped table-hover">
             <thead>
             <tr>
-                <th>ID Canción</th>
                 <th>Título</th>
                 <th>Usuario</th>
                 <th>Fecha</th>
                 <th>Precio</th>
+                <th>Acción</th>
             </tr>
             </thead>
 
             <tbody>
             {% for song in songs %}
                 <tr>
-                    <td>{{ song.song_id }}</td>
-
-                    <td>
-                        <a href="/songs/{{ song._id }}">
-                            {{ song.title }}
-                        </a>
-                    </td>
-
+                    <td>{{ song.title }}</td>
                     <td>{{ song.user }}</td>
-
                     <td>{{ song.date }}</td>
-
                     <td>{{ song.price }} €</td>
+                    <td>
+                        <a href="/songs/favorites/delete/{{ song.song_id }}" class="btn btn-danger btn-sm">Eliminar</a>
+                    </td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 
-    <!-- Precio total -->
     <div class="text-right">
         <h4>Total: {{ totalPrice }} €</h4>
     </div>

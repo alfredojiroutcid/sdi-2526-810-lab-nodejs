@@ -58,10 +58,10 @@ favoriteSongsRepository.init(app, dbClient);
 const usersRepository = require("./repositories/usersRepository.js");
 usersRepository.init(app, dbClient);
 require("./routes/users.js")(app, usersRepository);
+require("./routes/favorites")(app, favoriteSongsRepository);
 
 require("./routes/songs.js")(app, songsRepository);
 require("./routes/authors.js")(app);
-require("./routes/favorites")(app, favoriteSongsRepository);
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

@@ -2,10 +2,22 @@ const {ObjectId} = require("mongodb");
 module.exports = function(app,favoriteSongsRepository) {
 
     app.get("/songs/favorites", function (req, res) {
-        favoriteSongsRepository.getFavoritesSongs(req.session.user,{}).then(result => {
-            res.status(200).send(result);
-        })
-    })
+        if (!req.session.user) {
+            return res.status(401).send({ error: "No autenticado" });
+        }
+
+        favoriteSongsRepository.getFavoritesSongs({ user: req.session.user }, {})
+            .then(result => {
+                res.render("songs/favorites", {
+                    songs: result.songs,
+                    totalPrice: result.totalPrice
+                });
+            })
+            .catch(err => {
+                console.error("ERROR EN FAVORITES:", err);
+                res.status(500).send({ error: err.message });
+            });
+    });
 
     app.post("/songs/favorites/add/:songId", function (req, res) {
         try {
@@ -29,9 +41,9 @@ module.exports = function(app,favoriteSongsRepository) {
     app.get("/songs/favorites/delete/:songId",function (req, res) {
         let songId = new ObjectId(req.params.songId);
         favoriteSongsRepository.deleteFavoriteSong(songId).then(result => {
-            res.send("Canción eliminada de favoritos correctamente");
+            res.redirect("/songs/favorites");
         }).catch(error => {
-            res.send("Se ha producido un error al eliminar la canción de favoritos: " + error.message);
+            res.status(500).send("Se ha producido un error al eliminar la canción de favoritos: " + error.message);
         });
     })
 }
