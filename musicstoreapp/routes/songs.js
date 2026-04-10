@@ -28,13 +28,13 @@ module.exports = function(app,songsRepository) {
 
     app.get('/add', function(req, res) {
         let response = parseInt(req.query.num1) + parseInt(req.query.num2);
-        res.send(String(response));
+        res.redirect("/publications");
     });
 
     app.get('/songs/edit/:id', function (req, res) {
         let filter = {_id: new ObjectId(req.params.id)};
         songsRepository.findSong(filter, {}).then(song => {
-            res.render("songs/edit.twig", {song: song});
+            res.redirect("/publications");
         }).catch(error => {
             res.send("Se ha producido un error al recuperar la canción " + error)
         });
