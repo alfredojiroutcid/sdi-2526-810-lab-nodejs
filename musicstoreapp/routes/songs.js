@@ -36,7 +36,10 @@ module.exports = function(app,songsRepository) {
         songsRepository.findSong(filter, {}).then(song => {
             res.redirect("/publications");
         }).catch(error => {
-            res.send("Se ha producido un error al recuperar la canción " + error)
+            res.status(500).render("error", {
+                message: "Se ha producido un error al buscar la cancion",
+                error: { status: 500 }
+            });
         });
     });
     app.post('/songs/edit/:id', function (req, res) {
@@ -54,7 +57,10 @@ module.exports = function(app,songsRepository) {
             //res.send("Se ha modificado "+ result.modifiedCount + " registro");
             step1UpdateCover(req.files, songId, function (result) {
                 if (result == null) {
-                    res.send("Error al actualizar la portada o el audio de la  canción");
+                    res.status(401).render("error", {
+                        message: "No se ha podido modificar la portada",
+                        error: { status: 401 }
+                    });
                 } else {
                     res.send("Se ha modificado el registro correctamente");
                 }
@@ -108,22 +114,26 @@ module.exports = function(app,songsRepository) {
         }
         songsRepository.insertSong(song, function (result) {
             if (result.songId !== null && result.songId !== undefined) {
-                //res.send("Agregada la canción ID:  " + result.songId);
                 if (req.files != null) {
                     let image = req.files.cover;
                     image.mv(app.get("uploadPath") + '/public/covers/' + result.songId + '.png')
                         .then(() => {
-                            //res.send("Agregada la canción ID:  " + result.songId))
                             if (req.files.audio != null) {
                                 let audio = req.files.audio;
                                 audio.mv(app.get("uploadPath") + '/public/audios/' + result.songId + '.mp3')
                                     .then(res.send("Agregada la canción ID:  " + result.songId))
-                                    .catch(error => res.send("Error al subir el audio de la canción"))
+                                    .catch(error =>  res.status(401).render("error", {
+                                        message: "No se ha podido subir la canción",
+                                        error: { status: 401 }
+                                    }));
                             }else {
                                 res.send("Agregada la canción ID:  " + result.songId)
                             }
                         })
-                        .catch(error => res.send("Error al subir la portada de la canción"))
+                        .catch(error =>         res.status(401).render("error", {
+                            message: "No se ha podido subir la cancion",
+                            error: { status: 401 }
+                        }));
                 } else {
                     res.send("Agregada la canción ID:  " + result.songId)
                 }
@@ -140,7 +150,10 @@ module.exports = function(app,songsRepository) {
         songsRepository.getSongs(filter, options).then(songs => {
             res.render("publications.twig", {songs: songs});
         }).catch(error => {
-            res.send("Se ha producido un error al listar las publicaciones del usuario:" + error)
+            res.status(500).render("error", {
+                message: "Se ha producido un error al listar las publicaciones del usuario:",
+                error: { status: 500 }
+            });
         });
     })
     app.get('/songs/delete/:id', function (req, res) {

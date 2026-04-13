@@ -1,7 +1,55 @@
-{% extends 'layout.twig' %}
+{% extends "layout.twig" %}
 
-{% block body %}
-  <h1>{{message}}</h1>
-  <h2>{{error.status}}</h2>
-  <pre>{{error.stack}}</pre>
+{% block main_container %}
+  <div class="container" style="margin-top: 50px;">
+    <div class="row">
+      <div class="col-md-8 col-md-offset-2 text-center">
+
+        <div class="panel panel-danger" style="border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+
+          <div class="panel-heading">
+            <h2>
+              <span class="glyphicon glyphicon-warning-sign"></span>
+              ¡Ups! Ha ocurrido un error
+            </h2>
+          </div>
+
+          <div class="panel-body">
+            <h3>{{ message }}</h3>
+
+            <p class="text-muted">
+              Código de error: <strong>{{ error.status }}</strong>
+            </p>
+
+            <hr>
+
+            <a href="/" class="btn btn-primary">
+              <span class="glyphicon glyphicon-home"></span>
+              Volver al inicio
+            </a>
+
+            <a href="javascript:history.back()" class="btn btn-default">
+              <span class="glyphicon glyphicon-arrow-left"></span>
+              Volver atrás
+            </a>
+
+            {% if error.stack %}
+              <hr>
+              <button class="btn btn-link" data-toggle="collapse" data-target="#stackTrace">
+                Ver detalles técnicos
+              </button>
+
+              <div id="stackTrace" class="collapse text-left">
+              <pre style="background-color:#f8f8f8; padding:10px; border-radius:5px;">
+{{ error.stack }}
+              </pre>
+              </div>
+            {% endif %}
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
 {% endblock %}

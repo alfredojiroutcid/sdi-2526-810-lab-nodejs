@@ -40,20 +40,24 @@ module.exports = function (app, usersRepository) {
     usersRepository.findUser(filter, options).then(user => {
       if (user == null) {
         req.session.user = null;
-        res.redirect("/users/login" +
-            "?message=Email o password incorrecto"+
-            "&messageType=alert-danger ");
+        res.status(401).render("error", {
+          message: "Email o password incorrecto",
+          error: { status: 401 }
+        });
+
       } else {
         req.session.user = user.email;
         res.redirect("/publications");
       }
     }).catch(error => {
       req.session.user = null;
-      res.redirect("/users/login" +
-          "?message=Se ha producido un error al buscar el usuario"+
-          "&messageType=alert-danger ");
-    })
-  })
+
+      res.status(500).render("error", {
+        message: "Se ha producido un error al buscar el usuario",
+        error: { status: 500 }
+      });
+    });
+  });
 
   app.get('/users/logout', function (req, res) {
     req.session.user = null;
