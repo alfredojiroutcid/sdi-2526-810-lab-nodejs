@@ -157,19 +157,41 @@ module.exports = function(app,songsRepository) {
     })
     app.post('/songs/buy/:id', function (req, res) {
         let songId = new ObjectId(req.params.id);
-        let shop = {
-            user: req.session.user,
-            song_id: songId
-        }
-        songsRepository.buySong(shop).then(result => {
-            if (result.insertedId === null || typeof (result.insertedId) === undefined) {
-                res.send("Se ha producido un error al comprar la canción")
-            } else {
-                res.redirect("/purchases");
+        let filter = {_id: songId};
+        
+        songsRepository.findSong(filter, {}).then(song => {
+            // Validación 1: Verificar si el usuario es el autor
+            if (song.author === req.session.user) {
+                res.send("No puedes comprar una canción de la que eres el autor");
             }
+            
+            // Validación 2: Verificar si el usuario ya compró la canción
+            let purchaseFilter = {user: req.session.user, song_id: songId};
+            songsRepository.getPurchases(purchaseFilter, {}).then(purchases => {
+                if (purchases && purchases.length > 0) {
+                    res.send("Ya has comprado esta canción");
+                }
+                
+                //Compra
+                let shop = {
+                    user: req.session.user,
+                    song_id: songId
+                }
+                songsRepository.buySong(shop).then(result => {
+                    if (result.insertedId === null || typeof (result.insertedId) === undefined) {
+                        res.send("Se ha producido un error al comprar la canción")
+                    } else {
+                        res.redirect("/purchases");
+                    }
+                }).catch(error => {
+                    res.send("Se ha producido un error al comprar la canción " + error)
+                })
+            }).catch(error => {
+                res.send("Se ha producido un error al verificar la compra: " + error)
+            });
         }).catch(error => {
-            res.send("Se ha producido un error al comprar la canción " + error)
-        })
+            res.send("Se ha producido un error al buscar la canción " + error)
+        });
     });
     app.get('/purchases', function (req, res) {
         let filter = {user: req.session.user};
@@ -191,11 +213,26 @@ module.exports = function(app,songsRepository) {
         let filter = {_id:  new ObjectId(req.params.id)};
         let options = {};
         songsRepository.findSong(filter, options).then(song => {
-            res.render("songs/song.twig", {song: song});
+            // Comprobamos si es el autor
+            if(song.author === req.session.user) {
+                res.render("songs/song.twig", {song: song, isPurchased: true});
+            }
+            else{
+                // Comprobamos si compro la cancion
+                let purchaseFilter = {user: req.session.user, song_id: new ObjectId(req.params.id)};
+                songsRepository.getPurchases(purchaseFilter, {}).then(purchases => {
+                    let isPurchased = purchases && purchases.length > 0;
+                    res.render("songs/song.twig", {song: song, isPurchased: isPurchased});
+                }).catch(error => {
+                    //no compro la cancion/no es autor
+                    res.render("songs/song.twig", {song: song, isPurchased: false});
+                });
+            }
         }).catch(error => {
             res.send("Se ha producido un error al buscar la canción " + error)
         });
     });
+    
     app.get('/shop',function (req, res) {
         let filter = {};
         let options = {sort: { title: 1}};

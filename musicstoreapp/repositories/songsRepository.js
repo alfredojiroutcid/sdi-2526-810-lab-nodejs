@@ -36,8 +36,8 @@ module.exports = {
             await this.dbClient.connect();
             const database = this.dbClient.db(this.database);
             const purchasesCollection = database.collection('purchases');
-            const result = await purchasesCollection.insertOne(shop);
-            return result;
+            return await purchasesCollection.insertOne(shop);
+
         } catch (error) {
             throw (error);
         }
