@@ -67,6 +67,8 @@ require("./routes/users.js")(app, usersRepository);
 require("./routes/favorites")(app, favoriteSongsRepository);
 
 require("./routes/songs.js")(app, songsRepository);
+require("./routes/api/songsAPIv1.0.js")(app, songsRepository);
+
 require("./routes/authors.js")(app);
 app.use(logger('dev'));
 app.use(express.json());
