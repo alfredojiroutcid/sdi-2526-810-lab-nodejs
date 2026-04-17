@@ -6,12 +6,17 @@
     "start": "node ./bin/www"
   },
   "dependencies": {
+    "body-parser": "^2.2.2",
     "cookie-parser": "~1.4.4",
     "debug": "~2.6.9",
     "express": "^4.22.1",
+    "express-fileupload": "^1.5.2",
+    "express-session": "^1.19.0",
     "http-errors": "~1.6.3",
     "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.1.1",
     "morgan": "^1.10.1",
+    "request": "^2.88.2",
     "twig": "^3.0.0"
   }
 }

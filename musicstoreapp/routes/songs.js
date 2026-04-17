@@ -223,26 +223,51 @@ module.exports = function(app,songsRepository) {
         });
     })
     app.get('/songs/:id', function (req, res) {
-        let filter = {_id:  new ObjectId(req.params.id)};
+        let songId = new ObjectId(req.params.id);
+        let filter = {_id: songId};
         let options = {};
+
         songsRepository.findSong(filter, options).then(song => {
-            // Comprobamos si es el autor
-            if(song.author === req.session.user) {
-                res.render("songs/song.twig", {song: song, isPurchased: true});
-            }
-            else{
-                // Comprobamos si compro la cancion
-                let purchaseFilter = {user: req.session.user, song_id: new ObjectId(req.params.id)};
-                songsRepository.getPurchases(purchaseFilter, {}).then(purchases => {
-                    let isPurchased = purchases && purchases.length > 0;
+            // Función interna para no repetir código de la API de moneda
+            function renderWithCurrency(isPurchased) {
+                let settings = {
+                    url: "https://api.currencyapi.com/v3/latest?apikey=cur_live_gtaAGpnqNiU9g0vbbgBUBwMYuwOcr8tdNhgwfZZg&base_currency=EUR&currencies=USD",
+                    method: "get",
+                };
+                let rest = app.get("rest");
+
+                rest(settings, function (error, response, body) {
+                    if (!error && response.statusCode == 200) {
+                        let responseObject = JSON.parse(body);
+                        let rateUSD = responseObject.data.USD.value;
+
+                        // Cálculo del precio en USD (Precio EUR * Tasa)
+                        let songValue = song.price * rateUSD;
+                        song.usd = Math.round(songValue * 100) / 100;
+                    } else {
+                        console.log("Error al consultar la tasa de cambio");
+                        song.usd = "No disponible";
+                    }
+
                     res.render("songs/song.twig", {song: song, isPurchased: isPurchased});
-                }).catch(error => {
-                    //no compro la cancion/no es autor
-                    res.render("songs/song.twig", {song: song, isPurchased: false});
                 });
             }
+
+            // --- Lógica de autoría y compra ---
+            if (song.author === req.session.user) {
+                renderWithCurrency(true);
+            } else {
+                let purchaseFilter = {user: req.session.user, song_id: songId};
+                songsRepository.getPurchases(purchaseFilter, {}).then(purchases => {
+                    let isPurchased = purchases && purchases.length > 0;
+                    renderWithCurrency(isPurchased);
+                }).catch(error => {
+                    renderWithCurrency(false);
+                });
+            }
+
         }).catch(error => {
-            res.send("Se ha producido un error al buscar la canción " + error)
+            res.send("Se ha producido un error al buscar la canción " + error);
         });
     });
     
