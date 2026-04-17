@@ -3,6 +3,39 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
+let  swaggerUi = require('swagger-ui-express');
+let  swaggerJsdoc = require('swagger-jsdoc');
+
+let { Song } = require('./schemas/song.schema');
+let { SongRequest } = require('./schemas/songRequest.schema');
+
+const swaggerOptions = {
+  definition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'API de la tienda de música de SDI',
+      version: '1.0.0',
+      description: 'Documentación interactiva de la API',
+    },
+    components: {
+      schemas: {
+        Song,
+        SongRequest
+
+      }
+    },
+    servers: [
+      {
+        url: 'http://localhost:8081',
+        description: 'Servidor de pruebas de la aplicación',
+      },
+    ],
+  },
+  apis: [path.join(__dirname, 'routes/api/songsAPIv1.0.js')],  // ← ruta directa al archivo
+};
+
+const swaggerDocs = swaggerJsdoc(swaggerOptions);
+
 var app = express();
 let rest = require('request');
 app.set('rest', rest);
@@ -85,6 +118,7 @@ require("./routes/favorites")(app, favoriteSongsRepository);
 require("./routes/songs.js")(app, songsRepository);
 
 require("./routes/authors.js")(app);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
