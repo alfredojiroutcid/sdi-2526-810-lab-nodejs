@@ -4,7 +4,8 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var app = express();
-
+let jwt = require('jsonwebtoken');
+app.set('jwt', jwt);
 let expressSession = require('express-session');
 app.use(expressSession({
   secret: 'abcdefg',
@@ -55,6 +56,9 @@ const userAuthorRouter = require('./routes/userAuthorRouter');
 app.use("/songs/edit",userAuthorRouter);
 app.use("/songs/delete",userAuthorRouter);
 
+const userTokenRouter = require('./routes/userTokenRoute.js');
+app.use("/api/v1.0/songs/", userTokenRouter);
+
 let songsRepository = require("./repositories/songsRepository.js");
 songsRepository.init(app, dbClient);
 
@@ -63,11 +67,12 @@ favoriteSongsRepository.init(app, dbClient);
 
 const usersRepository = require("./repositories/usersRepository.js");
 usersRepository.init(app, dbClient);
+require("./routes/api/songsAPIv1.0.js")(app, songsRepository, usersRepository);
+
 require("./routes/users.js")(app, usersRepository);
 require("./routes/favorites")(app, favoriteSongsRepository);
 
 require("./routes/songs.js")(app, songsRepository);
-require("./routes/api/songsAPIv1.0.js")(app, songsRepository);
 
 require("./routes/authors.js")(app);
 app.use(logger('dev'));
