@@ -101,19 +101,20 @@ app.use("/songs/delete",userAuthorRouter);
 
 const userTokenRouter = require('./routes/userTokenRoute.js');
 app.use("/api/v1.0/songs/", userTokenRouter);
+app.use("/api/v1.0/football/", userTokenRouter);
 
 let songsRepository = require("./repositories/songsRepository.js");
 songsRepository.init(app, dbClient);
 
-let favoriteSongsRepository = require("./repositories/favoriteSongsRepository.js");
-favoriteSongsRepository.init(app, dbClient);
+let favoriteTeamsRepository = require("./repositories/favoriteTeamsRepository.js");
+favoriteTeamsRepository.init(app, dbClient);
 
 const usersRepository = require("./repositories/usersRepository.js");
 usersRepository.init(app, dbClient);
 require("./routes/api/songsAPIv1.0.js")(app, songsRepository, usersRepository);
-
+require("./routes/api/footballAPIv1.0.js")(app, favoriteTeamsRepository, usersRepository);
 require("./routes/users.js")(app, usersRepository);
-require("./routes/favorites")(app, favoriteSongsRepository);
+require("./routes/favorites")(app, favoriteTeamsRepository);
 
 require("./routes/songs.js")(app, songsRepository);
 

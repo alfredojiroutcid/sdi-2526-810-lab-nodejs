@@ -154,7 +154,7 @@ module.exports = function (app, songsRepository,usersRepository) {
                 title: req.body.title,
                 kind: req.body.kind,
                 price: req.body.price,
-                author: req.res.user
+                author: req.user
             }
             songsRepository.insertSong(song, function (songId) {
                 if (songId === null) {
@@ -208,7 +208,7 @@ app.put('/api/v1.0/songs/:id', function (req, res) {
 //Si la _id NO no existe, no crea un nuevo documento.
             const options = {upsert: false};
             let song = {
-                author: req.res.user
+                author: req.user
             }
             if (typeof req.body.title !== "undefined" && req.body.title !== null)
                 song.title = req.body.title;
