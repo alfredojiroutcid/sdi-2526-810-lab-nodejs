@@ -12,6 +12,9 @@ const Header = ( { onChangeView } ) => {
                 <button onClick={() => onChangeView("add")}>
                     Añadir canción
                 </button>
+                <button onClick={() => onChangeView("football")} className="nav-football">
+                    ⚽ La Liga
+                </button>
                 <button onClick={() => {localStorage.removeItem("token"); window.location.reload();}}>
                     Cerrar Sesión
                 </button>

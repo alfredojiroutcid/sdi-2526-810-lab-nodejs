@@ -5,6 +5,7 @@ import CardComponent from "../components/CardComponent";
 import "../assets/MainPage.css"
 import AddSongForm from "./AddSongForm";
 import SongDetails from "./SongDetails";
+import FootballPage from "./FootballPage";
 
 const MainPage = () => {
     const [view, setView] = useState("songs");
@@ -29,6 +30,7 @@ const MainPage = () => {
                     />
                 )}
                 {view === "add" &&  <AddSongForm onSongAdded={() => setView("songs")} />}
+                {view === "football" && <FootballPage />}
             </main>
             <Footer />
         </div>
